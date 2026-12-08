@@ -1,0 +1,30 @@
+site_name: guardkernel
+site_description: Deterministic pre-execution risk kernel and blast-radius firewall for autonomous financial AI agents.
+site_url: https://riskernel.com/agent-guardrails/
+repo_url: https://github.com/Riskernel/guardkernel
+repo_name: Riskernel/guardkernel
+
+theme:
+  name: material
+  palette:
+    - scheme: slate
+      primary: teal
+      accent: blue
+
+markdown_extensions:
+  - admonition
+  - tables
+  - fenced_code
+  - pymdownx.superfences
+
+nav:
+  - Home: index.md
+  - Quickstart: quickstart.md
+  - Architecture: architecture.md
+  - Policy-as-Code: policy-as-code.md
+  - MCP Firewall & Proxy: mcp-firewall.md
+  - Dual Control & Mandates: dual-control.md
+  - FraudKernel Bridge: fraudkernel-bridge.md
+  - GuardBench-50: benchmark.md
+  - Compliance & Audit: compliance.md
+  - Production Adapters: adapters.md

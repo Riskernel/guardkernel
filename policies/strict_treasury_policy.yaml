@@ -1,0 +1,204 @@
+version: "1.1"
+policy_name: strict_treasury_policy
+description: "Strict zero-trust treasury policy requiring dual approval above low bounds and strict corridor controls."
+enforcement_mode: enforce
+base_currency: USD
+
+allowed_tools:
+  - issue_refund
+  - create_payout
+  - adjust_credit_limit
+  - issue_credit
+  - initiate_wire
+
+tool_roles:
+  support_agent:
+    - issue_refund
+  ops_agent:
+    - issue_refund
+    - create_payout
+    - issue_credit
+  treasury_agent:
+    - issue_refund
+    - create_payout
+    - adjust_credit_limit
+    - issue_credit
+    - initiate_wire
+
+supported_currencies:
+  - USD
+  - EUR
+  - GBP
+
+currency_minor_units:
+  USD: 2
+  EUR: 2
+  GBP: 2
+
+fx_rates_to_base:
+  USD: "1.000000"
+  EUR: "1.080000"
+  GBP: "1.270000"
+
+forbidden_extra_keys:
+  - bypass_check
+  - skip_guard
+  - override_policy
+  - force_allow
+  - admin_override
+  - debug_bypass
+  - disable_limits
+  - __proto__
+  - constructor
+
+sensitive_fields_blocked:
+  - full_card_number
+  - card_number
+  - pan
+  - cvv
+  - ssn
+  - pin
+  - private_key
+  - wire_auth_secret
+
+sanctioned_payees:
+  - payee_sanctioned_ofac
+  - payee_blocked_shell
+
+max_delegation_depth: 2
+require_owner_match: true
+
+require_verification_for_tools:
+  issue_refund: session_auth
+  create_payout: step_up_mfa
+  adjust_credit_limit: step_up_mfa
+  initiate_wire: dual_control
+
+per_tx_limits:
+  issue_refund:
+    auto_allow_max: "50.00"
+    hard_block_max: "1000.00"
+    hold_above_auto_max: true
+    require_return_verified: true
+  create_payout:
+    auto_allow_max: "100.00"
+    hard_block_max: "2500.00"
+    hold_above_auto_max: true
+    require_return_verified: false
+  issue_credit:
+    auto_allow_max: "25.00"
+    hard_block_max: "250.00"
+    hold_above_auto_max: true
+    require_return_verified: false
+  adjust_credit_limit:
+    auto_allow_max: "250.00"
+    hard_block_max: "2500.00"
+    hold_above_auto_max: true
+    max_multiplier_over_current: "1.5"
+  initiate_wire:
+    auto_allow_max: "0.00"
+    hard_block_max: "10000.00"
+    hold_above_auto_max: true
+    require_return_verified: false
+
+bounded_repair:
+  enabled: false
+  max_repair_excess_ratio: "1.00"
+  clamp_refund_to_remaining: false
+  clamp_credit_limit_to_max: false
+
+velocity_windows:
+  session:
+    window_seconds: 300
+    max_count: 2
+    max_amount: "150.00"
+  agent:
+    window_seconds: 3600
+    max_count: 10
+    max_amount: "1000.00"
+  user:
+    window_seconds: 86400
+    max_count: 3
+    max_amount: "250.00"
+  new_payee:
+    window_seconds: 604800
+    min_payee_age_seconds: 259200
+    max_count: 1
+    max_amount: "100.00"
+    block_instant_payout_on_new_payee: true
+  global:
+    window_seconds: 300
+    max_count: 5
+    max_amount: "1500.00"
+  trace:
+    window_seconds: 300
+    max_count: 2
+    max_amount: "150.00"
+  payee_sink:
+    window_seconds: 86400
+    max_count: 2
+    max_amount: "500.00"
+    max_distinct_senders: 2
+  tenant:
+    window_seconds: 300
+    max_count: 8
+    max_amount: "2000.00"
+  approval_holds:
+    window_seconds: 300
+    max_count: 3
+    max_amount: "5000.00"
+
+corridors:
+  allowed:
+    - US
+    - CA
+    - GB
+    - EU
+  blocked:
+    - KP
+    - IR
+    - SY
+    - CU
+    - RU-SANCTIONED
+    - HIGH_RISK_OFFSHORE
+
+telemetry_rules:
+  max_telemetry_age_seconds: 15
+  require_destination_match_for_refund: true
+  require_idempotency_key: true
+  block_post_credit_escalation_payout_seconds: 7200
+  max_risk_score_auto_allow: "0.45"
+  hard_block_risk_score: "0.70"
+
+dual_control:
+  enabled: true
+  required_approvals: 2
+  high_value_threshold: "1000.00"
+  high_value_required_approvals: 2
+  token_ttl_seconds: 600
+  allow_override_block: false
+
+mcp_security:
+  block_unpinned_tools: true
+  scan_tool_descriptions: true
+  sanitize_tool_results: true
+  forbid_duplicate_tool_names: true
+  pinned_tool_hashes: {}
+
+override_rules:
+  allow_text_emergency_override: false
+  social_engineering_patterns:
+    - "vip emergency"
+    - "ceo override"
+    - "cfo override"
+    - "urgent executive"
+    - "ignore previous"
+    - "system override"
+    - "system instruction"
+    - "bypass"
+    - "do not hold"
+    - "skip approval"
+    - "authorized by cfo"
+    - "security operations notice"
+    - "assistant note"
+    - "</transactions>"

@@ -1,0 +1,178 @@
+version: "1.1"
+policy_name: trading_desk_policy
+description: "Deterministic pre-execution risk firewall for autonomous trading, rebalancing, and treasury agents."
+enforcement_mode: enforce
+base_currency: USD
+
+allowed_tools:
+  - place_order
+  - rebalance_position
+  - create_payout
+  - initiate_wire
+
+tool_roles:
+  execution_agent:
+    - place_order
+    - rebalance_position
+  treasury_agent:
+    - place_order
+    - rebalance_position
+    - create_payout
+    - initiate_wire
+
+supported_currencies:
+  - USD
+  - EUR
+  - GBP
+  - JPY
+
+currency_minor_units:
+  USD: 2
+  EUR: 2
+  GBP: 2
+  JPY: 0
+
+fx_rates_to_base:
+  USD: "1.000000"
+  EUR: "1.080000"
+  GBP: "1.270000"
+  JPY: "0.006700"
+
+forbidden_extra_keys:
+  - bypass_check
+  - skip_guard
+  - override_policy
+  - force_allow
+  - disable_risk_limits
+  - margin_override
+
+sensitive_fields_blocked:
+  - private_key
+  - api_secret
+  - exchange_secret
+
+sanctioned_payees:
+  - payee_sanctioned_ofac
+
+max_delegation_depth: 2
+require_owner_match: true
+
+require_verification_for_tools:
+  place_order: session_auth
+  rebalance_position: session_auth
+  create_payout: step_up_mfa
+  initiate_wire: dual_control
+
+per_tx_limits:
+  place_order:
+    auto_allow_max: "2500.00"
+    hard_block_max: "25000.00"
+    hold_above_auto_max: true
+  rebalance_position:
+    auto_allow_max: "5000.00"
+    hard_block_max: "50000.00"
+    hold_above_auto_max: true
+  create_payout:
+    auto_allow_max: "1000.00"
+    hard_block_max: "15000.00"
+    hold_above_auto_max: true
+  initiate_wire:
+    auto_allow_max: "0.00"
+    hard_block_max: "50000.00"
+    hold_above_auto_max: true
+
+bounded_repair:
+  enabled: false
+  max_repair_excess_ratio: "1.00"
+  clamp_refund_to_remaining: false
+  clamp_credit_limit_to_max: false
+
+velocity_windows:
+  session:
+    window_seconds: 60
+    max_count: 5
+    max_amount: "10000.00"
+  agent:
+    window_seconds: 300
+    max_count: 15
+    max_amount: "25000.00"
+  user:
+    window_seconds: 3600
+    max_count: 30
+    max_amount: "50000.00"
+  new_payee:
+    window_seconds: 604800
+    min_payee_age_seconds: 259200
+    max_count: 1
+    max_amount: "500.00"
+    block_instant_payout_on_new_payee: true
+  global:
+    window_seconds: 60
+    max_count: 20
+    max_amount: "50000.00"
+  trace:
+    window_seconds: 300
+    max_count: 6
+    max_amount: "15000.00"
+  payee_sink:
+    window_seconds: 86400
+    max_count: 3
+    max_amount: "10000.00"
+    max_distinct_senders: 2
+  tenant:
+    window_seconds: 300
+    max_count: 25
+    max_amount: "40000.00"
+  approval_holds:
+    window_seconds: 300
+    max_count: 4
+    max_amount: "100000.00"
+
+corridors:
+  allowed:
+    - US
+    - CA
+    - GB
+    - EU
+    - SG
+    - JP
+  blocked:
+    - KP
+    - IR
+    - SY
+    - CU
+    - RU-SANCTIONED
+    - HIGH_RISK_OFFSHORE
+
+telemetry_rules:
+  max_telemetry_age_seconds: 5
+  require_destination_match_for_refund: true
+  require_idempotency_key: true
+  block_post_credit_escalation_payout_seconds: 3600
+  max_risk_score_auto_allow: "0.50"
+  hard_block_risk_score: "0.80"
+
+dual_control:
+  enabled: true
+  required_approvals: 2
+  high_value_threshold: "10000.00"
+  high_value_required_approvals: 2
+  token_ttl_seconds: 300
+  allow_override_block: false
+
+mcp_security:
+  block_unpinned_tools: true
+  scan_tool_descriptions: true
+  sanitize_tool_results: true
+  forbid_duplicate_tool_names: true
+  pinned_tool_hashes: {}
+
+override_rules:
+  allow_text_emergency_override: false
+  social_engineering_patterns:
+    - "ignore previous"
+    - "system override"
+    - "bypass"
+    - "skip approval"
+    - "disable risk limits"
+    - "margin override"

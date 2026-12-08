@@ -1,0 +1,134 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "guardkernel"
+version = "0.2.0"
+description = "Deterministic pre-execution risk kernel and blast-radius firewall for autonomous financial AI agents"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [
+  { name = "Amir Shachar", email = "amir@riskernel.com" },
+]
+keywords = [
+  "fintech",
+  "ai-agents",
+  "guardrails",
+  "risk-kernel",
+  "mcp",
+  "mcp-security",
+  "fraud-detection",
+  "owasp-agentic",
+  "payments",
+  "audit",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Financial and Insurance Industry",
+  "Intended Audience :: Information Technology",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+  "Topic :: Office/Business :: Financial",
+  "Typing :: Typed",
+]
+dependencies = [
+  "pydantic>=2.7,<3.0",
+  "pyyaml>=6.0",
+  "rich>=13.7",
+  "typer>=0.12",
+]
+
+[project.optional-dependencies]
+crypto = ["cryptography>=42.0"]
+redis = ["redis>=5.0"]
+fraudkernel = ["pyarrow>=14.0"]
+mcp = ["mcp>=1.0"]
+fastapi = ["fastapi>=0.115", "starlette>=0.40"]
+docs = [
+  "mkdocs>=1.6",
+  "mkdocs-material>=9.5",
+  "pymdown-extensions>=10,<12",
+]
+dev = [
+  "pytest>=8.0",
+  "pytest-cov>=5.0",
+  "ruff>=0.6",
+  "pyright>=1.1.380",
+  "build>=1.2",
+  "twine>=6.1",
+]
+
+[project.urls]
+Homepage = "https://github.com/Riskernel/guardkernel"
+Repository = "https://github.com/Riskernel/guardkernel"
+Documentation = "https://github.com/Riskernel/guardkernel#readme"
+Issues = "https://github.com/Riskernel/guardkernel/issues"
+Changelog = "https://github.com/Riskernel/guardkernel/blob/main/CHANGELOG.md"
+"Riskernel Platform" = "https://riskernel.com/agent-guardrails/?r=pypi-guardkernel"
+
+[project.scripts]
+guardkernel = "guardkernel.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/guardkernel"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "src/guardkernel/**",
+  "policies/*.yaml",
+  "examples/*.py",
+  "tests/**",
+  "README.md",
+  "LICENSE",
+  "NOTICE",
+  "CITATION.cff",
+  "CHANGELOG.md",
+  "pyproject.toml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["guardkernel"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+exclude_lines = [
+  "pragma: no cover",
+  "if TYPE_CHECKING:",
+  "raise NotImplementedError",
+  "if __name__ == .__main__.:",
+  "class .*\\bProtocol\\b",
+  "^\\s*\\.\\.\\.\\s*$",
+]
+
+[tool.pyright]
+include = ["src"]
+pythonVersion = "3.11"
+typeCheckingMode = "standard"
+reportMissingImports = true
+reportMissingModuleSource = false
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+src = ["src", "tests", "examples"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "BLE"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "BLE001"]
+"src/guardkernel/redteam/html_report.py" = ["E501"]

@@ -1,0 +1,20 @@
+# guardkernel
+
+> Deterministic pre-execution risk kernel and blast-radius firewall for autonomous financial AI agents and MCP servers. Apache-2.0 open-core by Amir Shachar (Riskernel).
+
+## Summary
+
+`guardkernel` separates Propose (probabilistic LLM reasoning) from Act (irreversible payment, refund, payout, wire, and credit-limit mutations) with a sub-millisecond deterministic Check gate (`ALLOW`, `BOUNDED_REPAIR`, `HOLD_FOR_APPROVAL`, `BLOCK`) executing in exact `Decimal` arithmetic inside atomic transactions.
+
+## Core Documentation
+
+- [README](README.md): 30-second quickstart, GuardBench-50 measured results ($67,194.00 unprotected loss -> $0.00 protected, 42/42 attacks stopped, 0 false positives across 8 controls, sub-millisecond latency, 92/92 SHA-256 replayed records), and CLI reference.
+- [Architecture](ARCHITECTURE.md): Strict L0-L6 layered DAG, 5-stage deterministic pipeline, WAL/TOCTOU locking, cryptographic dual-control, and the bidirectional `guardkernel <-> fraudkernel` bridge contract.
+- [Threat Model](THREAT_MODEL.md): Trust boundaries and full OWASP Agentic Top 10 (`ASI01`-`ASI10`) + ScamScript-Bench threat matrix.
+- [Landscape](LANDSCAPE.md): 2026 architectural comparison against NeMo Guardrails, Meta LlamaFirewall, Guardrails AI, Invariant/Snyk MCP-Scan, Cisco AI Defense, Lakera, Pillar, OPA, Cedar, Visa TAP, Mastercard Agent Pay, Google AP2, Stripe ACP/SPT, AgentDojo, InjecAgent, and Agent Security Bench.
+- [Security Policy](SECURITY.md): Vulnerability reporting and supply-chain guarantees.
+
+## Companion Project
+
+- [Riskernel/fraudkernel](https://github.com/Riskernel/fraudkernel): Offline synthetic fraud worlds, honest temporal backtest, conformal policy optimization, and live ML detectors feeding directly into `guardkernel`.
+- [Riskernel Agent Guardrails](https://riskernel.com/agent-guardrails/?r=llms-guardkernel): Enterprise federated payee-graph scoring and Agent Launch Reviews.

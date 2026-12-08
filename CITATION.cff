@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use guardkernel or GuardBench-50 in research or production evaluations, please cite it as below."
+title: "guardkernel: Deterministic Pre-Execution Risk Kernel and Blast-Radius Firewall for Autonomous Financial AI Agents"
+type: software
+authors:
+  - family-names: Shachar
+    given-names: Amir
+    orcid: "https://orcid.org/0009-0006-3659-0446"
+    affiliation: "Riskernel, Toronto, Canada"
+    email: "amir@riskernel.com"
+repository-code: "https://github.com/Riskernel/guardkernel"
+url: "https://riskernel.com/agent-guardrails/?r=citation-guardkernel"
+license: Apache-2.0
+version: 0.2.0
+date-released: "2026-12-08"
+keywords:
+  - ai-agents
+  - financial-security
+  - guardrails
+  - model-context-protocol
+  - owasp-agentic
+  - fraud-detection
+  - audit-replay
